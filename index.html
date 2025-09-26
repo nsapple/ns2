@@ -2,11 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Animated New Tab</title>
+  <title>newtab</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <style>
-    /* --- Base Reset --- */
-    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: sans-serif;
       display: flex;
@@ -17,10 +15,7 @@
       background: #fff;
       color: #000;
       padding: 20px;
-      overflow-x: hidden;
     }
-
-    /* --- Header --- */
     h1 {
       font-size: 2em;
       margin: 40px 0 20px;
@@ -32,7 +27,7 @@
       50% { transform: translateY(-6px); }
     }
 
-    /* --- Search Bar --- */
+    /* Search */
     #searchForm {
       display: flex;
       width: 100%;
@@ -61,11 +56,9 @@
       cursor: pointer;
       transition: transform 0.2s;
     }
-    #searchForm button:hover {
-      transform: scale(1.1);
-    }
+    #searchForm button:hover { transform: scale(1.1); }
 
-    /* --- Links --- */
+    /* Links */
     #links {
       display: flex;
       flex-wrap: wrap;
@@ -74,7 +67,10 @@
       margin-bottom: 20px;
     }
     .link-box {
-      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
       border: 1px solid #000;
       border-radius: 4px;
       text-decoration: none;
@@ -85,6 +81,10 @@
       animation: popIn 0.4s forwards;
       position: relative;
       overflow: hidden;
+    }
+    .link-box img {
+      width: 16px;
+      height: 16px;
     }
     .link-box::after {
       content: "";
@@ -102,17 +102,13 @@
       width: 200%;
       height: 200%;
     }
-    .link-box:hover {
-      transform: scale(1.05);
-    }
+    .link-box:hover { transform: scale(1.05); }
     @keyframes popIn {
       to { opacity: 1; transform: scale(1); }
     }
 
-    /* --- Manage Buttons --- */
-    #manage {
-      margin-top: 10px;
-    }
+    /* Manage */
+    #manage { margin-top: 10px; }
     #manage button {
       margin: 0 5px;
       padding: 6px 10px;
@@ -122,11 +118,9 @@
       cursor: pointer;
       transition: transform 0.2s;
     }
-    #manage button:hover {
-      transform: scale(1.1);
-    }
+    #manage button:hover { transform: scale(1.1); }
 
-    /* --- Modal --- */
+    /* Modal */
     #modal {
       position: fixed;
       inset: 0;
@@ -138,10 +132,7 @@
       visibility: hidden;
       transition: opacity 0.3s;
     }
-    #modal.active {
-      opacity: 1;
-      visibility: visible;
-    }
+    #modal.active { opacity: 1; visibility: visible; }
     #modalContent {
       background: #fff;
       border: 1px solid #000;
@@ -157,12 +148,9 @@
       transform: translateY(0);
       opacity: 1;
     }
-    #modalContent h2 {
-      margin-top: 0;
-      font-size: 1.2em;
-    }
+    #modalContent h2 { margin-top: 0; font-size: 1.2em; }
 
-    /* --- Link Rows --- */
+    /* Link rows */
     .link-row {
       display: flex;
       align-items: center;
@@ -182,9 +170,7 @@
       outline: none;
       transition: box-shadow 0.3s;
     }
-    .modal-input:focus {
-      box-shadow: 0 0 5px #000;
-    }
+    .modal-input:focus { box-shadow: 0 0 5px #000; }
     .remove-btn {
       margin-left: 6px;
       border: none;
@@ -194,11 +180,9 @@
       color: #000;
       transition: transform 0.2s;
     }
-    .remove-btn:hover {
-      transform: scale(1.2) rotate(90deg);
-    }
+    .remove-btn:hover { transform: scale(1.2) rotate(90deg); }
 
-    /* --- Modal Buttons --- */
+    /* Modal buttons */
     #addField, #saveLinks {
       margin-top: 10px;
       padding: 8px 12px;
@@ -209,12 +193,8 @@
       cursor: pointer;
       transition: transform 0.2s;
     }
-    #addField:hover, #saveLinks:hover {
-      transform: scale(1.1);
-    }
-    #saveLinks {
-      animation: pulse 2s infinite;
-    }
+    #addField:hover, #saveLinks:hover { transform: scale(1.1); }
+    #saveLinks { animation: pulse 2s infinite; }
     @keyframes pulse {
       0%,100% { transform: scale(1); }
       50% { transform: scale(1.05); }
@@ -222,7 +202,7 @@
   </style>
 </head>
 <body>
-  <h1>New Tab</h1>
+  <h1>newtab</h1>
   <form id="searchForm" action="https://www.google.com/search" method="GET">
     <input type="text" name="q" placeholder="Search Google...">
     <button type="submit">Search</button>
@@ -286,7 +266,8 @@
       const links = [];
       inputs.forEach(i => {
         if (i.value.trim()) {
-          links.push({ url: i.value.trim(), label: new URL(i.value).hostname });
+          const url = i.value.trim();
+          links.push({ url, label: new URL(url).hostname });
         }
       });
       localStorage.setItem('importantLinks', JSON.stringify(links));
@@ -306,9 +287,19 @@
       links.forEach(link => {
         const a = document.createElement('a');
         a.href = link.url;
-        a.textContent = link.label || link.url;
         a.className = 'link-box';
         a.target = '_blank';
+        a.title = link.url;
+
+        const img = document.createElement('img');
+        img.src = `https://www.google.com/s2/favicons?domain=${link.url}`;
+        img.alt = '';
+
+        const span = document.createElement('span');
+        span.textContent = link.label || link.url;
+
+        a.appendChild(img);
+        a.appendChild(span);
         linksContainer.appendChild(a);
       });
     }
